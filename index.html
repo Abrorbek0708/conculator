@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chiroyli Kalkulyator — Pro</title>
+  <style>
+    :root{
+      --bg1: #0f1724;
+      --bg2: #082032;
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.04);
+      --accent: #00f5d4;
+      --accent-2: #6be7ff;
+      --muted: #d1d5db;
+      --btn-h: 0.18s;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background: radial-gradient(1200px 600px at 10% 10%, #132237 0%, transparent 20%),
+                  radial-gradient(900px 450px at 90% 90%, #2a0f3a 0%, transparent 18%),
+                  linear-gradient(180deg,var(--bg1), var(--bg2));
+      color:var(--muted);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Wrapper */
+    .calc-wrap{
+      width: 380px;
+      max-width:100%;
+      border-radius:20px;
+      padding:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow:
+        0 12px 30px rgba(2,6,23,0.7),
+        0 0 40px rgba(11,197,198,0.03);
+      border: 1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px) saturate(120%);
+      transform: translateZ(0);
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* subtle decorative glow */
+    .calc-wrap::before{
+      content:"";
+      position:absolute;
+      inset:-40% -40% auto auto;
+      width:400px;height:400px;
+      background: radial-gradient(circle at 30% 30%, rgba(107,231,255,0.07), transparent 20%),
+                  radial-gradient(circle at 80% 80%, rgba(0,245,212,0.03), transparent 30%);
+      pointer-events:none;
+      filter: blur(20px);
+    }
+
+    /* Header / title */
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow: 0 6px 18px rgba(0,245,212,0.14), inset 0 -4px 10px rgba(255,255,255,0.06);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;color:#022; font-size:18px;
+    }
+    .title{
+      font-size:14px;color:#e6eef0;font-weight:600;
+    }
+    .sub{font-size:12px;color:rgba(230,238,240,0.7)}
+
+    /* Screen */
+    .screen{
+      margin-top:8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.55));
+      border-radius:14px;
+      padding:14px 16px;
+      min-height:78px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      box-shadow: inset 0 -6px 20px rgba(0,0,0,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .history{
+      font-size:12px;color: rgba(210,220,222,0.6);
+      opacity:0.9;
+      white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis;
+      margin-bottom:6px;
+    }
+    .display{
+      font-size:28px;color:var(--accent);
+      font-weight:700;
+      text-align:right;
+      letter-spacing:0.6px;
+      text-shadow: 0 6px 18px rgba(0,245,212,0.06);
+    }
+
+    /* Buttons grid */
+    .pad{
+      display:grid;
+      grid-template-columns: repeat(4,1fr);
+      gap:12px;
+      margin-top:18px;
+    }
+
+    button.btn{
+      height:64px;
+      border-radius:12px;
+      border: none;
+      font-size:18px;
+      font-weight:600;
+      cursor:pointer;
+      color:#f7fafc;
+      transition: transform var(--btn-h) ease, box-shadow var(--btn-h), background var(--btn-h);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      backdrop-filter: blur(6px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    button.btn:active{ transform: translateY(1px) scale(0.98) }
+
+    /* primary operator */
+    .op{
+      background: linear-gradient(180deg,#ffb27a,#ff7a3a);
+      color:#06231b;
+      box-shadow: 0 8px 26px rgba(255,122,58,0.18);
+    }
+    .op::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06), transparent 40%);
+      mix-blend-mode:overlay;
+      opacity:0.5;
+    }
+
+    /* accent special (AC, DEL) */
+    .danger{
+      background: linear-gradient(180deg,#ff8aa2,#ff576f);
+      color:#fff;
+      box-shadow: 0 8px 26px rgba(255,87,111,0.12);
+    }
+
+    .double{
+      background: linear-gradient(180deg,#8bd3ff,#4aa8ff);
+      color:#012238;
+      box-shadow: 0 8px 26px rgba(74,168,255,0.12);
+    }
+
+    /* number style */
+    .num{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); color:#e9eef0; }
+
+    /* focus outline (accessibility) */
+    button.btn:focus{
+      outline: none;
+      box-shadow: 0 8px 28px rgba(0,245,212,0.12), 0 0 0 4px rgba(0,245,212,0.06);
+      transform: translateY(-3px);
+    }
+
+    /* wide button for last row "00" (we keep grid: use grid-column) */
+    .span-2{ grid-column: span 2; }
+
+    /* responsive touch adjustments */
+    @media (max-width:420px){
+      .display{ font-size:22px }
+      button.btn{ height:58px; font-size:16px }
+    }
+  </style>
+</head>
+<body>
+  <main class="calc-wrap" aria-label="Chiroyli Kalkulyator">
+    <header class="header" role="banner">
+      <div class="brand">
+        <div class="logo">C</div>
+        <div>
+          <div class="title">Kalkulyator • Pro</div>
+          <div class="sub">Tez va chiroyli</div>
+        </div>
+      </div>
+      <div class="sub">by: me</div>
+    </header>
+
+    <section class="screen" aria-live="polite">
+      <div id="history" class="history" aria-hidden="true"></div>
+      <div id="output" class="display" tabindex="0">0</div>
+    </section>
+
+    <section class="pad" role="group" aria-label="Calculator buttons">
+      <!-- Row 1 -->
+      <button class="btn danger" data-action="all-clear" title="AC">AC</button>
+      <button class="btn danger" data-action="delete" title="DEL">DEL</button>
+      <button class="btn op" data-value="%" title="percent">%</button>
+      <button class="btn op" data-value="/" title="divide">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn num" data-value="7">7</button>
+      <button class="btn num" data-value="8">8</button>
+      <button class="btn num" data-value="9">9</button>
+      <button class="btn op" data-value="*" title="multiply">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn num" data-value="4">4</button>
+      <button class="btn num" data-value="5">5</button>
+      <button class="btn num" data-value="6">6</button>
+      <button class="btn op" data-value="-" title="minus">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn num" data-value="1">1</button>
+      <button class="btn num" data-value="2">2</button>
+      <button class="btn num" data-value="3">3</button>
+      <button class="btn op" data-value="+" title="plus">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn double span-2" data-value="00">00</button>
+      <button class="btn num" data-value="0">0</button>
+      <button class="btn num" data-value=".">.</button>
+      <button class="btn op" data-action="equals" title="equals">=</button>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const outputEl = document.getElementById('output');
+      const historyEl = document.getElementById('history');
+      const buttons = document.querySelectorAll('button.btn');
+
+      let expr = '';      // current expression shown
+      let lastEval = '';  // previous evaluated expression
+
+      function updateView(){
+        outputEl.textContent = expr || '0';
+        historyEl.textContent = lastEval ? ('Ans: ' + lastEval) : '';
+      }
+
+      // safe-ish evaluate: replace some visual symbols then use Function
+      function safeEval(s){
+        if (!s) return '';
+        // prevent dangerous chars: only allow digits, operators, parentheses, dot and percent
+        if (/[^0-9+\-*/().% ]/.test(s)) throw new Error('Invalid characters');
+        // handle percent: replace "number%" -> "(number/100)"
+        // simple approach: convert all x% to (x/100)
+        s = s.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+        // eslint-disable-next-line no-new-func
+        return Function('"use strict"; return (' + s + ')')();
+      }
+
+      function appendValue(v){
+        // prevent multiple dots in a number segment
+        if (v === '.') {
+          // find last number after operator
+          const parts = expr.split(/[\+\-\*\/\(\)]/);
+          const last = parts[parts.length - 1];
+          if (last.includes('.')) return;
+          if (last === '') expr += '0'; // start with 0.
+        }
+        expr += v;
+        updateView();
+      }
+
+      function allClear(){
+        expr = '';
+        lastEval = '';
+        updateView();
+      }
+
+      function del(){
+        expr = expr.slice(0,-1);
+        updateView();
+      }
+
+      function equals(){
+        try {
+          const res = safeEval(expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-'));
+          lastEval = String(res);
+          expr = String(res);
+        } catch(e){
+          expr = 'Error';
+          setTimeout(()=>{ expr=''; updateView(); }, 900);
+        } finally{
+          updateView();
+        }
+      }
+
+      // attach click handlers
+      buttons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const v = btn.dataset.value;
+          const action = btn.dataset.action;
+          if (action === 'all-clear') return allClear();
+          if (action === 'delete') return del();
+          if (action === 'equals') return equals();
+          if (v !== undefined) return appendValue(v);
+        });
+      });
+
+      // keyboard support
+      window.addEventListener('keydown', (e)=>{
+        const k = e.key;
+        if ((/^[0-9]$/).test(k)) appendValue(k);
+        else if (k === 'Enter' || k === '='){ e.preventDefault(); equals(); }
+        else if (k === 'Backspace') del();
+        else if (k === 'Escape') allClear();
+        else if (k === '.') appendValue('.');
+        else if (k === '%') appendValue('%');
+        else if (k === '+'||k==='-'||k==='*'||k==='/'||k==='('||k===')') appendValue(k);
+      });
+
+      // tap feedback (small animation)
+      document.querySelectorAll('button.btn').forEach(b=>{
+        b.addEventListener('pointerdown', ()=> b.style.transform = 'translateY(1px) scale(0.98)');
+        b.addEventListener('pointerup', ()=> b.style.transform = '');
+        b.addEventListener('pointerleave', ()=> b.style.transform = '');
+      });
+
+      // initialize
+      allClear();
+    })();
+  </script>
+</body>
+</html>
